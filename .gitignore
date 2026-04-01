@@ -1,0 +1,17 @@
+# Dependencies (Massive folder, no need to push)
+node_modules/
+
+# Environment Variables (Contains passwords/DB links)
+.env
+
+# Build files (If using TypeScript or a build step)
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+
+# OS specific files
+.DS_Store
+Thumbs.db
