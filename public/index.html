@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ten100 — API test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>ten100 API tester</h1>
+    <p class="muted">Plain HTML + JS. Served from your Express app so calls are same-origin (no CORS setup).</p>
+  </header>
+
+  <section class="card">
+    <h2>Connection</h2>
+    <label>API base (leave empty to use <code>/api/v1</code> on this host)</label>
+    <input type="text" id="apiBase" placeholder="/api/v1" value="/api/v1" />
+  </section>
+
+  <section class="card">
+    <h2>Auth</h2>
+    <div class="grid">
+      <div>
+        <h3>Register</h3>
+        <input type="text" id="regUsername" placeholder="username" />
+        <input type="email" id="regEmail" placeholder="email" />
+        <input type="password" id="regPassword" placeholder="password" />
+        <select id="regRole">
+          <option value="tenant">tenant</option>
+          <option value="property_owner">property_owner</option>
+          <option value="hostel_owner">hostel_owner</option>
+          <option value="admin">admin</option>
+        </select>
+        <button type="button" id="btnRegister">Register</button>
+      </div>
+      <div>
+        <h3>Login</h3>
+        <input type="email" id="loginEmail" placeholder="email" />
+        <input type="password" id="loginPassword" placeholder="password" />
+        <button type="button" id="btnLogin">Login &amp; save token</button>
+        <button type="button" id="btnLogout" class="secondary">Clear token</button>
+      </div>
+    </div>
+    <p class="token-line">Token: <span id="tokenState" class="muted">none</span></p>
+  </section>
+
+  <section class="card">
+    <h2>Quick calls</h2>
+    <div class="row">
+      <button type="button" id="btnHealth">GET /health</button>
+      <button type="button" id="btnMe">GET /auth/me</button>
+      <button type="button" id="btnProperties">GET /properties</button>
+      <button type="button" id="btnHostels">GET /hostels</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Chat</h2>
+    <p class="muted">Use a tenant token for <strong>Start chat</strong>. Owner can reply via <strong>Send message</strong>.</p>
+    <div class="grid">
+      <div>
+        <label>listingType</label>
+        <select id="listingType">
+          <option value="property">property</option>
+          <option value="hostel">hostel</option>
+        </select>
+        <label>listingId (Mongo _id)</label>
+        <input type="text" id="listingId" placeholder="paste property or hostel id" />
+        <button type="button" id="btnStartChat">POST /chats/start</button>
+      </div>
+      <div>
+        <label>chatId</label>
+        <input type="text" id="chatId" placeholder="from start chat response" />
+        <label>Message text</label>
+        <input type="text" id="msgText" placeholder="Hello" />
+        <div class="row">
+          <button type="button" id="btnSendMsg">POST message</button>
+          <button type="button" id="btnListMsgs">GET messages</button>
+          <button type="button" id="btnListMine">GET /chats/mine</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Response</h2>
+    <pre id="out">(no requests yet)</pre>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

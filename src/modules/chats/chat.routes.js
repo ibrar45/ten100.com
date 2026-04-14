@@ -1,33 +1,38 @@
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../../middleware/auth.middleware');
-const {body, validationResult} = require('express-validator');
+const { z } = require('zod');
 const requireRole = require('../../middleware/role.middleware');
 const controller = require('./chat.controller');
-router.post('/start',
-    
-    requireRole('tenant')
-    , [body('listingType').isIn(['property', 'hostel']).withMessage('Invalid listing type'),
-    body('listingId').isIn(['property', 'hostel']).withMessage('Invalid listing ID')],
-    (req, res,next) => {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() });
-        }
-        return chatcontroller.start(req, res, next);
-    }
-   
-);
-router.get('/mine', controller.listMine);
+const { validateBody } = require('../../middleware/validate.middleware');
+
+router.use(authMiddleware);
+
+const startSchema = z.object({
+  listingType: z.enum(['property', 'hostel']),
+  listingId: z.string().min(1),
+});
+
+const messageSchema = z.object({
+  chatId: z.string().min(1),
+  text: z.string().trim().min(1),
+});
+
 router.post(
-  '/:chatId/messages',
-  [body('text').trim().notEmpty().withMessage('text is required')],
-  (req, res, next) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-    return controller.send(req, res, next);
-  }
+    '/start',
+    requireRole('TT', 'ADMIN'),
+    validateBody(startSchema),
+    controller.start
 );
+
+router.get('/mine', controller.listMine);
+
+router.post(
+    '/messages',
+    validateBody(messageSchema),
+    controller.send
+);
+
 router.get('/:chatId/messages', controller.listChatMessages);
 module.exports = router;
 

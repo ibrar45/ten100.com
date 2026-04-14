@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-
 const chatSchema = new mongoose.Schema({
   participants: [{
     type: mongoose.Schema.Types.ObjectId,
@@ -14,8 +13,13 @@ const chatSchema = new mongoose.Schema({
   listingId: {
     type: mongoose.Schema.Types.ObjectId,
     required: true
-  }
+  },
+  chatKey: {
+  type: String,
+  required: true,
+  unique: true
+}
 }, { timestamps: true });
-chatSchema.index({ participants: 1,listingType : 1, listingId: 1 }, { unique: true });   
+chatSchema.index({ listingType: 1, listingId: 1 });
 
 module.exports = mongoose.model('Chat', chatSchema);

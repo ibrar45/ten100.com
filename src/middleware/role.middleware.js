@@ -1,5 +1,6 @@
 function requireRole(...allowedRoles) {
     return (req, res, next) => {
+        console.log('Checking roles:', { userRole: req.user ? req.user.role : null, allowedRoles });
         if (!req.user) {
             return res.status(401).json({ error: 'Unauthorized' });
         }

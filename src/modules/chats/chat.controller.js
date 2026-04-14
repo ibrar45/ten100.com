@@ -4,8 +4,8 @@ async function start (req, res) {
     try {
         const chat = await chatservice.startChat({
             tenantId: req.user.id,
-            listingType: req.body.listingType,
-            listingId: req.body.listingId
+            listingType: req.validatedBody.listingType,
+            listingId: req.validatedBody.listingId
         });
         return res.status(201).json(chat);
     } catch (err) {
@@ -17,9 +17,9 @@ async function start (req, res) {
 async function send (req, res) {
     try {
         const message = await chatservice.sendMessage({
-            chatId: req.params.chatId,
+            chatId: req.validatedBody.chatId,
             senderId: req.user.id,  
-            text: req.body.text
+            text: req.validatedBody.text
         });
         return res.status(201).json(message);
     } catch (err) {
@@ -41,7 +41,10 @@ async function listMine (req, res) {
 
 async function listChatMessages (req, res) {
     try {
-        const messages = await chatservice.listMessages(req.params.chatId, req.user.id);
+        const messages = await chatservice.listMessages({
+            chatId: req.params.chatId,
+            userId: req.user.id,
+        });
         return res.json(messages);
     } catch (err) {
         console.error('Error listing messages', err.message);

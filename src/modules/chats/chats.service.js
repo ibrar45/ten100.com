@@ -5,10 +5,9 @@ const Property = require('../property/property.model');
 const Hostel = require('../hostels/hostel.model');
 
 
-// get existing chat for a user and a property/hostel
-async function getListeningOwner( listingType, listingId) {
+// get existing chat owner for a property/hostel listing
+async function getListingOwner(listingType, listingId) {
       if (!mongoose.Types.ObjectId.isValid(listingId)) return null;
-    // Validate listingType and listingId
     if (listingType === 'property') {
         const property= await Property.findById(listingId).select('owner');
         return property ? property.owner : null;
@@ -24,7 +23,7 @@ function isParticipant(chat, userId){
 }
 
 async function startChat({ tenantId, listingType, listingId }) {
-  const ownerId = await getListeningOwner(listingType, listingId);
+  const ownerId = await getListingOwner(listingType, listingId);
   if (!ownerId) {
     const err = new Error('Listing not found');
     err.statusCode = 404;
@@ -35,17 +34,26 @@ async function startChat({ tenantId, listingType, listingId }) {
     err.statusCode = 400;
     throw err;
   }
-  let chat = await Chat.findOne({
-    listingType,
-    listingId,
-    participants: { $all: [tenantId, ownerId], $size: 2 }
-  }).populate('participants', 'username email role');
+  const sortedParticipants = [String(tenantId), String(ownerId)].sort();
+  const chatKey = `${listingType}:${String(listingId)}:${sortedParticipants[0]}:${sortedParticipants[1]}`;
+
+  let chat = await Chat.findOne({ chatKey }).populate('participants', 'username email role');
   if (!chat) {
-    chat = await Chat.create({
-      participants: [tenantId, ownerId],
-      listingType,
-      listingId
-    });
+    try {
+      chat = await Chat.create({
+        participants: [tenantId, ownerId],
+        listingType,
+        listingId,
+        chatKey
+      });
+    } catch (error) {
+      // if two requests race, unique chatKey may throw E11000; fetch the existing row
+      if (error && error.code === 11000) {
+        chat = await Chat.findOne({ chatKey });
+      } else {
+        throw error;
+      }
+    }
     chat = await Chat.findById(chat._id).populate('participants', 'username email role');
   }
   return chat;

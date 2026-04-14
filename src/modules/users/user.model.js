@@ -30,8 +30,8 @@ const userSchema = new mongoose.Schema(
         // Step 05: Role controls authorization access.
         role: {
             type: String,
-            enum: ['tenant', 'property_owner', 'admin', 'hostel_owner'],
-            default: 'tenant',
+            enum: ['TT', 'POT', 'HOT', 'ADMIN'],
+            default: 'TT',
         },
     },
     // Step 06: Add createdAt/updatedAt automatically.
